@@ -1,0 +1,29 @@
+#!/bin/sh
+# qq-install <Voice>... | --all
+# Download Loquendo 7 voices (with their language data) from the quoquendo
+# mirror into $QQ_VOICES (default /voices), verifying every file's sha256.
+set -eu
+MIRROR="${QQ_MIRROR_URL:-https://quoquendo.depau.eu}"
+ROOT="${QQ_VOICES:-/voices}"
+[ $# -gt 0 ] || { echo "usage: qq-install <Voice>... | --all" >&2; exit 2; }
+catalog=$(curl -fsSL --retry 5 "$MIRROR/v1/catalog.json")
+[ "$1" = --all ] && set -- $(printf '%s' "$catalog" | jq -r '.voices[].name')
+for v in "$@"; do
+  files=$(printf '%s' "$catalog" | jq -er --arg v "$v" '. as $c
+    | first(.voices[] | select((.name|ascii_downcase) == ($v|ascii_downcase)))
+    | (.files + ($c.languages[.language_folder // ""].files // []))[]
+    | "\(.sha256) \(.path)"') || {
+    echo "qq-install: unknown voice '$v'; available: $(printf '%s' "$catalog" | jq -r '[.voices[].name] | join(", ")')" >&2
+    exit 1
+  }
+  printf '%s\n' "$files" | while read -r sha path; do
+    dst="$ROOT/$path"
+    echo "$sha  $dst" | sha256sum -c >/dev/null 2>&1 && continue
+    mkdir -p "$(dirname "$dst")"
+    url="$MIRROR/v1/$(printf '%s' "$path" | jq -Rr 'split("/") | map(@uri) | join("/")')"
+    curl -fsSL --retry 5 -o "$dst.part" "$url"
+    echo "$sha  $dst.part" | sha256sum -c >/dev/null 2>&1 || { echo "qq-install: checksum mismatch for $path" >&2; exit 1; }
+    mv "$dst.part" "$dst"
+  done
+  echo "qq-install: $v"
+done

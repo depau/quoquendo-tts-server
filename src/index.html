@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>quoquendo-tts-server</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-740 -1330 2000 2000'><title>quoquendo</title><rect x='-732' y='-1322' width='1984' height='1984' rx='450' fill='%231a1917' stroke='%233c3a35' stroke-width='16'/><g fill='%23e9b24c'><path d='M460 220V-73Q436 -37 394 -12Q353 12 293 12Q222 12 167 -22Q112 -57 81 -116Q50 -176 50 -252Q50 -328 81 -388Q112 -447 167 -481Q223 -516 293 -516Q332 -516 364 -505Q395 -495 419 -477Q443 -458 460 -433L472 -504H580V220ZM316 -92Q359 -92 392 -113Q425 -133 443 -169Q461 -205 461 -252Q461 -300 443 -335Q425 -371 392 -391Q359 -411 316 -411Q275 -411 242 -391Q209 -371 190 -335Q172 -299 172 -252Q172 -205 190 -169Q209 -133 242 -113Q275 -92 316 -92Z'/><path d='M-72 -349A400 400 0 0 1 220 -640ZM-208 -354A534 534 0 0 1 215 -776A2049 2049 0 0 0 -208 -354ZM-345 -345A668 668 0 0 1 224 -913A1513 1513 0 0 0 -345 -345Z'/></g></svg>">
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #faf8f3; --panel: #f1ede4; --field: #fff; --border: #d9d3c6;
+  --text: #1f1b14; --muted: #6f6a60; --accent: #c4840c; --accent-ink: #1a1917; --danger: #b3261e;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1a1917; --panel: #22211e; --field: #2e2d29; --border: #3c3a35;
+    --text: #e4dfd3; --muted: #948e82; --accent: #e9b24c; --danger: #e8705f;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, sans-serif; accent-color: var(--accent); }
+main { max-width: 720px; margin: 0 auto; padding: clamp(16px, 4vw, 32px); display: grid; gap: 24px; }
+h1 { margin: 0 0 8px; line-height: 0; }
+h2 { margin: 0; font-size: 1rem; }
+h3 { margin: 16px 0 6px; font-size: .875rem; }
+p { margin: 0; }
+h2 + p { margin-top: 6px; }
+a { color: inherit; }
+footer a { white-space: nowrap; }
+.logo { display: block; height: 36px; }
+.mark { fill: var(--accent); } .word { fill: var(--text); }
+.muted, small, summary, footer { color: var(--muted); }
+small, summary, footer { font-size: .875rem; }
+form { display: grid; gap: 16px; }
+label { display: grid; gap: 6px; font-size: .875rem; font-weight: 600; }
+.row { display: grid; grid-template-columns: 1fr auto; gap: 12px; }
+select, textarea, input, button, .button {
+  font: inherit; color: var(--text); background: var(--field);
+  border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px;
+}
+select, textarea, input { width: 100%; font-size: 1rem; font-weight: 400; }
+textarea { resize: vertical; }
+button, .button { cursor: pointer; font-weight: 600; text-decoration: none; }
+button[type=submit] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); padding-inline: 24px; }
+button:disabled { opacity: .6; cursor: progress; }
+[aria-invalid=true] { border-color: var(--danger); outline-color: var(--danger); }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; }
+audio { flex: 1 1 100%; width: 100%; }
+[role=alert] { border: 1px solid var(--danger); color: var(--danger); background: var(--panel); border-radius: 8px; padding: 10px 12px; }
+summary { cursor: pointer; }
+details[open] summary { margin-bottom: 8px; }
+details small { display: block; margin-top: 6px; }
+pre { margin: 0; background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 12px;
+      font: .875rem/1.5 ui-monospace, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+.head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.head button { padding: 4px 12px; font-size: .875rem; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1><svg class="logo" viewBox="-345 -913 5897 1133" role="img" aria-label="quoquendo"><g class="mark"><path d="M460 220V-73Q436 -37 394 -12Q353 12 293 12Q222 12 167 -22Q112 -57 81 -116Q50 -176 50 -252Q50 -328 81 -388Q112 -447 167 -481Q223 -516 293 -516Q332 -516 364 -505Q395 -495 419 -477Q443 -458 460 -433L472 -504H580V220ZM316 -92Q359 -92 392 -113Q425 -133 443 -169Q461 -205 461 -252Q461 -300 443 -335Q425 -371 392 -391Q359 -411 316 -411Q275 -411 242 -391Q209 -371 190 -335Q172 -299 172 -252Q172 -205 190 -169Q209 -133 242 -113Q275 -92 316 -92Z"/><path d="M-72 -349A400 400 0 0 1 220 -640ZM-208 -354A534 534 0 0 1 215 -776A2049 2049 0 0 0 -208 -354ZM-345 -345A668 668 0 0 1 224 -913A1513 1513 0 0 0 -345 -345Z"/></g><g class="word"><path transform="translate(646)" d="M254 12Q193 12 150 -13Q106 -37 83 -87Q60 -136 60 -209V-504H180V-221Q180 -156 208 -123Q235 -89 291 -89Q327 -89 355 -106Q384 -123 400 -156Q417 -188 417 -235V-504H537V0H431L422 -84Q399 -40 356 -14Q312 12 254 12Z"/><path transform="translate(1250)" d="M302 12Q230 12 173 -21Q115 -55 82 -114Q50 -174 50 -251Q50 -330 83 -390Q116 -449 174 -482Q231 -516 303 -516Q375 -516 432 -482Q490 -449 523 -390Q555 -331 555 -252Q555 -173 522 -114Q489 -55 432 -21Q374 12 302 12ZM302 -91Q338 -91 368 -109Q397 -127 415 -163Q433 -199 433 -252Q433 -305 416 -341Q398 -376 369 -394Q339 -412 303 -412Q268 -412 238 -394Q208 -376 190 -341Q172 -305 172 -252Q172 -199 190 -163Q208 -127 237 -109Q267 -91 302 -91Z"/><path transform="translate(1855)" d="M460 220V-73Q436 -37 394 -12Q353 12 293 12Q222 12 167 -22Q112 -57 81 -116Q50 -176 50 -252Q50 -328 81 -388Q112 -447 167 -481Q223 -516 293 -516Q332 -516 364 -505Q395 -495 419 -477Q443 -458 460 -433L472 -504H580V220ZM316 -92Q359 -92 392 -113Q425 -133 443 -169Q461 -205 461 -252Q461 -300 443 -335Q425 -371 392 -391Q359 -411 316 -411Q275 -411 242 -391Q209 -371 190 -335Q172 -299 172 -252Q172 -205 190 -169Q209 -133 242 -113Q275 -92 316 -92Z"/><path transform="translate(2501)" d="M254 12Q193 12 150 -13Q106 -37 83 -87Q60 -136 60 -209V-504H180V-221Q180 -156 208 -123Q235 -89 291 -89Q327 -89 355 -106Q384 -123 400 -156Q417 -188 417 -235V-504H537V0H431L422 -84Q399 -40 356 -14Q312 12 254 12Z"/><path transform="translate(3105)" d="M303 12Q228 12 171 -21Q114 -53 82 -112Q50 -171 50 -248Q50 -328 81 -388Q113 -448 171 -482Q228 -516 304 -516Q378 -516 433 -483Q488 -450 518 -395Q548 -339 548 -270Q548 -260 548 -248Q548 -236 546 -223H136V-300H427Q425 -355 390 -386Q355 -418 303 -418Q266 -418 235 -401Q204 -384 186 -350Q168 -317 168 -266V-237Q168 -190 185 -156Q203 -122 233 -105Q264 -87 302 -87Q344 -87 371 -105Q399 -123 412 -153H534Q520 -106 488 -69Q456 -31 409 -10Q362 12 303 12Z"/><path transform="translate(3697)" d="M67 0V-504H173L182 -420Q205 -464 248 -490Q291 -516 350 -516Q411 -516 454 -490Q497 -465 520 -416Q544 -367 544 -294V0H424V-283Q424 -346 396 -380Q368 -414 313 -414Q277 -414 248 -397Q220 -380 203 -348Q187 -315 187 -269V0Z"/><path transform="translate(4301)" d="M291 12Q221 12 166 -22Q111 -56 80 -116Q50 -176 50 -252Q50 -328 81 -388Q112 -447 167 -481Q223 -516 293 -516Q350 -516 392 -494Q435 -473 460 -434V-720H580V0H472L460 -73Q444 -51 421 -31Q398 -12 366 0Q334 12 291 12ZM316 -92Q359 -92 392 -113Q425 -133 443 -169Q461 -205 461 -252Q461 -299 443 -335Q425 -371 392 -391Q359 -411 316 -411Q275 -411 242 -391Q209 -371 190 -335Q172 -299 172 -252Q172 -205 190 -169Q209 -133 242 -113Q275 -92 316 -92Z"/><path transform="translate(4947)" d="M302 12Q230 12 173 -21Q115 -55 82 -114Q50 -174 50 -251Q50 -330 83 -390Q116 -449 174 -482Q231 -516 303 -516Q375 -516 432 -482Q490 -449 523 -390Q555 -331 555 -252Q555 -173 522 -114Q489 -55 432 -21Q374 12 302 12ZM302 -91Q338 -91 368 -109Q397 -127 415 -163Q433 -199 433 -252Q433 -305 416 -341Q398 -376 369 -394Q339 -412 303 -412Q268 -412 238 -394Q208 -376 190 -341Q172 -305 172 -252Q172 -199 190 -163Q208 -127 237 -109Q267 -91 302 -91Z"/></g></svg></h1>
+    <p class="muted">OpenAI-compatible text-to-speech server for the Loquendo 7 voices.</p>
+  </header>
+
+  <p id="error" role="alert" hidden></p>
+
+  <form id="speak">
+    <div class="row">
+      <label>Voice
+        <select id="voice" required></select>
+      </label>
+      <label>Format
+        <select id="format"><option>mp3</option><option>opus</option><option>flac</option><option>wav</option></select>
+      </label>
+    </div>
+    <label>Text
+      <textarea id="text" rows="5" required></textarea>
+    </label>
+    <div class="actions">
+      <button type="submit" id="go">Speak</button>
+      <a id="download" class="button" hidden>Download</a>
+      <audio id="player" controls hidden></audio>
+    </div>
+    <details id="auth">
+      <summary>API key</summary>
+      <input id="key" type="password" aria-label="API key" autocomplete="off" spellcheck="false">
+      <small>Only needed if the server was started with an API key. Saved in this browser.</small>
+    </details>
+  </form>
+
+  <section id="api">
+    <div class="head"><h2>Use it from the API</h2><button type="button" id="copy">Copy</button></div>
+    <pre><code id="curl"></code></pre>
+  </section>
+
+  <section id="empty" hidden>
+    <h2>No voices installed</h2>
+    <p>The server found no Loquendo 7 voices. Add some in one of these two ways, then reload this page.</p>
+    <h3>Build an image with voices</h3>
+    <pre><code>FROM ghcr.io/depau/quoquendo-tts-server-engine
+RUN qq-install Roberto Paola</code></pre>
+    <h3>Or mount an existing voice folder</h3>
+    <pre><code>docker run -v ~/.local/share/quoquendo/LTTS7:/voices:ro ghcr.io/depau/quoquendo-tts-server-engine</code></pre>
+  </section>
+
+  <footer>quoquendo-tts-server · <a href="https://github.com/depau/quoquendo">quoquendo engine</a> · <a href="https://quoquendo.depau.eu">Web app</a></footer>
+</main>
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const voice = $('voice'), format = $('format'), text = $('text'), key = $('key');
+const go = $('go'), error = $('error'), player = $('player'), download = $('download');
+const curl = $('curl'), auth = $('auth'), copy = $('copy');
+const models = new Map();
+let dirty = false, objectUrl = null;
+
+key.value = localStorage.getItem("quoquendo.apiKey") ?? "";
+const selected = () => models.get(voice.value);
+const slug = model => model.replace(/^tts-(quoquendo|loquendo)-/i, "").toLowerCase();
+const fail = message => { error.textContent = message; error.hidden = false; };
+
+function renderCurl() {
+  const model = voice.value || "tts-quoquendo-roberto";
+  const payload = JSON.stringify({ model, input: text.value, response_format: format.value }).replace(/'/g, "'\\''");
+  const lines = [
+    `curl ${location.origin}/v1/audio/speech \\`,
+    '  -H "Content-Type: application/json" \\'
+  ];
+  if (key.value) lines.push('  -H "Authorization: Bearer $API_KEY" \\');
+  lines.push(`  -d '${payload}' \\`, `  -o ${slug(model)}.${format.value}`);
+  curl.textContent = lines.join("\n");
+}
+
+async function load() {
+  let data;
+  try {
+    const response = await fetch("/v1/models");
+    if (!response.ok) throw new Error(String(response.status));
+    data = await response.json();
+  } catch {
+    fail("Cannot load the voice list. Reload the page to try again.");
+    return;
+  }
+  if (!data.data || data.data.length === 0) {
+    $('speak').hidden = true;
+    $('api').hidden = true;
+    $('empty').hidden = false;
+    return;
+  }
+  const languages = new Map();
+  for (const model of data.data) {
+    models.set(model.id, model);
+    const language = model.native_language || "Other";
+    if (!languages.has(language)) languages.set(language, []);
+    languages.get(language).push(model);
+  }
+  for (const language of [...languages.keys()].sort()) {
+    const group = document.createElement("optgroup");
+    group.label = language;
+    for (const model of languages.get(language).sort((a, b) => a.name.localeCompare(b.name))) {
+      const option = document.createElement("option");
+      option.value = model.id;
+      option.textContent = `${model.name} · ${model.gender}`;
+      group.append(option);
+    }
+    voice.append(group);
+  }
+  voice.value = models.has("tts-quoquendo-roberto") ? "tts-quoquendo-roberto" : voice.options[0].value;
+  text.value = selected().sample_text ?? "";
+  dirty = false;
+  renderCurl();
+}
+
+voice.addEventListener("change", () => {
+  if (!dirty) text.value = selected().sample_text ?? "";
+  renderCurl();
+});
+text.addEventListener("input", () => { dirty = text.value !== ""; renderCurl(); });
+format.addEventListener("change", renderCurl);
+key.addEventListener("input", () => {
+  if (key.value) localStorage.setItem("quoquendo.apiKey", key.value);
+  else localStorage.removeItem("quoquendo.apiKey");
+  key.removeAttribute("aria-invalid");
+  renderCurl();
+});
+
+$('speak').addEventListener("submit", async event => {
+  event.preventDefault();
+  error.hidden = true;
+  go.disabled = true;
+  go.textContent = "Synthesizing…";
+  const model = voice.value, input = text.value, responseFormat = format.value;
+  const headers = { "Content-Type": "application/json" };
+  if (key.value) headers.Authorization = "Bearer " + key.value;
+  try {
+    const response = await fetch("/v1/audio/speech", {
+      method: "POST", headers,
+      body: JSON.stringify({ model, input, response_format: responseFormat })
+    });
+    if (response.status === 401) {
+      fail("This server requires a valid API key. Enter it below, then press Speak again.");
+      auth.open = true;
+      key.setAttribute("aria-invalid", "true");
+      key.focus();
+      return;
+    }
+    if (!response.ok) {
+      const body = (await response.text()).trim();
+      fail(`Error ${response.status}${body ? ": " + body : ""}`);
+      return;
+    }
+    if (objectUrl) URL.revokeObjectURL(objectUrl);
+    objectUrl = URL.createObjectURL(await response.blob());
+    player.src = objectUrl;
+    player.hidden = false;
+    player.play().catch(() => {});
+    download.href = objectUrl;
+    download.download = `${slug(model)}.${responseFormat}`;
+    download.hidden = false;
+  } catch {
+    fail("Cannot reach the server. Check that it is running, then press Speak again.");
+  } finally {
+    go.disabled = false;
+    go.textContent = "Speak";
+  }
+});
+
+if (!navigator.clipboard) copy.hidden = true;
+else copy.addEventListener("click", async () => {
+  await navigator.clipboard.writeText(curl.textContent);
+  copy.textContent = "Copied";
+  setTimeout(() => { copy.textContent = "Copy"; }, 1500);
+});
+
+load();
+})();
+</script>
+</body>
+</html>
